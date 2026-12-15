@@ -1,9 +1,13 @@
 import { baseURL } from '../configs/environment.js';
 
 export async function login(request, credentials) {
-  const res = await request.post('/api/v1/auth/login', { data: credentials });
-  if (!res.ok()) throw new Error('Ошибка входа: ' + res.status());
-  return res.json();
+  const options = { data: credentials, timeout: 6000, maxRetries: 1 };
+  const response = await request.post('/api/v1/auth/login', options).catch((error) => {
+    if (!/ETIMEDOUT|Timeout \d+ms exceeded/.test(error.message)) throw error;
+    return request.post('/api/v1/auth/login', options);
+  });
+  if (!response.ok()) throw new Error('Ошибка входа: ' + response.status());
+  return response.json();
 }
 
 export async function applyAuthToLocalStorage(page, { user, token }) {
