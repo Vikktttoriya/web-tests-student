@@ -5,6 +5,7 @@ import { MainPage } from '../../pages/mainPage.js';
 
 async function addFromCatalog(catalog, advertisement) {
   await catalog.search(advertisement.title);
+  await expect(catalog.catalogTitles).toHaveText([advertisement.title]);
   const card = catalog.cardByTitle(advertisement.title);
   await expect(card.link).toHaveAttribute('href', `/advertisements/${advertisement.id}`);
   await expect(card.heart).toHaveAttribute('aria-pressed', 'false');
@@ -72,6 +73,7 @@ test('F4: удаление из избранного сбрасывает сер
 
   await catalog.open();
   await catalog.search(advertisement.title);
+  await expect(catalog.catalogTitles).toHaveText([advertisement.title]);
   const catalogCard = catalog.cardByTitle(advertisement.title);
   await expect(catalogCard.link).toHaveAttribute('href', `/advertisements/${advertisement.id}`);
   await expect(catalogCard.heart).toHaveAttribute('aria-pressed', 'false');

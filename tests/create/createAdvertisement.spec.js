@@ -38,6 +38,7 @@ test('C1: опубликованное объявление есть в проф
   await test.step('Найти объявление по полному названию и открыть из выдачи', async () => {
     await main.open();
     await main.search(data.title);
+    await expect(main.catalogTitles).toHaveText([data.title]);
     const card = main.cardByTitle(data.title);
     const path = `/advertisements/${publication.responses[0].id}`;
     await expect(card.title).toBeVisible();

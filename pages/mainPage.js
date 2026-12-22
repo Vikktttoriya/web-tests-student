@@ -8,6 +8,8 @@ export class MainPage extends BasePage {
     this.userMenuButton = page.locator('[data-marker="user-menu-button"]');
     this.profileLink = page.locator('[data-marker="profile-link"]');
     this.searchInput = page.locator('[data-marker="search-input"]');
+    this.catalogTitles = AdvertisementCard.list(page.getByRole('main'))
+      .getByRole('heading', { level: 3 });
     this.guestFavoritesLink = page.locator('[data-marker="favorites-link-guest"]');
   }
 
@@ -20,8 +22,21 @@ export class MainPage extends BasePage {
     await this.profileLink.click();
   }
 
-  async search(title) {
-    await this.searchInput.fill(title);
+  async search(query) {
+    const catalogOrigin = new URL(this.page.url()).origin;
+    const [response] = await Promise.all([
+      this.page.waitForResponse((response) => {
+        const url = new URL(response.url());
+        return response.request().method() === 'GET'
+          && url.origin === catalogOrigin
+          && url.pathname === '/api/v1/advertisements'
+          && url.searchParams.get('search') === query;
+      }),
+      this.searchInput.fill(query),
+    ]);
+    if (!response.ok()) {
+      throw new Error(`Поиск в каталоге по запросу «${query}»: ожидался успешный ответ, получен HTTP ${response.status()}`);
+    }
   }
 
   cardByTitle(title) {
